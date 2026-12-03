@@ -2,9 +2,14 @@ use crate::geometry::{Len, Pos, Square};
 
 use std::collections::HashSet;
 
+/// Find all squares in the input forest.
+///
+/// Worst case O(n^5/2) or so, best case O(n^2).
 pub fn squares(forest: &[&[bool]]) -> impl Iterator<Item = Square> {
 	let y_len = forest.len();
 	(0..y_len)
+		// always O(sqrt(n)) iterations
+		// x O(n^(3/2)) inside = O(n^(5/2))
 		.map(move |y: usize| {
 			let mut line_trees: HashSet<usize> = HashSet::new();
 
@@ -14,7 +19,10 @@ pub fn squares(forest: &[&[bool]]) -> impl Iterator<Item = Square> {
 				.copied()
 				.enumerate()
 				.filter(|(_, t)| *t)
+				// always O(sqrt(n)) iterations
+				// x O(sqrt(n)) inside = O(n^(3/2))
 				.flat_map(|(x, _): (usize, _)| {
+					// worst case O(sqrt(n)) as there will be that many trees in the set
 					let candidates = line_trees
 						.iter()
 						.copied()
