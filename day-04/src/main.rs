@@ -19,7 +19,14 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.iter()
 		.map(|l| shortest_repeating_subseq(l).len())
 		.sum();
+	println!("{instructions}");
 
+	let label: Vec<PartialColor> = labels
+		.into_iter()
+		.flatten()
+		.collect();
+
+	let instructions: usize = shortest_repeating_subseq(&label).len();
 	println!("{instructions}");
 
 	Ok(())

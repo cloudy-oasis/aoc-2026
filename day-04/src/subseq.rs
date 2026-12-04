@@ -2,37 +2,39 @@ use crate::color::{Color, PartialColor};
 
 use itertools::{EitherOrBoth, Itertools};
 
+/// Shortest repeating subsequence of a partial slice.
 pub fn shortest_repeating_subseq(xs: &[PartialColor]) -> Vec<Color> {
-	for subseq_len in 1..=(xs.len()) {
-		let mut chunks = xs.chunks(subseq_len);
-		let subseq: Vec<PartialColor> = chunks.next()
-			.expect("chunk_len < xs.len()")
-			.to_vec();
-		let subseq: Result<Vec<PartialColor>, ()> = chunks
-			.try_fold(subseq, |subseq_acc, next_chunk| {
-				subseq_acc.into_iter()
-					.zip_longest(next_chunk)
-					.map(|i| match i {
-						EitherOrBoth::Both(l, r) => match (l, r) {
-							(l @ _, PartialColor::None) => Ok(l),
-							(PartialColor::None, r @ _) => Ok(*r),
-							(l, r) => if l == *r {
-								Ok(l)
-							} else {
-								Err(())
-							},
-						},
-						EitherOrBoth::Left(x) => Ok(x),
-						EitherOrBoth::Right(_) =>
-							unreachable!("subseq.len() == chunk_len >= next_chunk.len()")
-					})
-				.collect()
-			});
-		match subseq {
-			Ok(subseq) => return subseq.into_iter().map(|c| c.or(Color::Violet)).collect(),
-			Err(()) => continue,
-		}
-	}
+	(1..=(xs.len()))
+		.find_map(|subseq_len| {
+			let mut chunks = xs.chunks(subseq_len);
+			let initial_subseq: Vec<PartialColor> = chunks.next()
+				.expect("chunk_len < xs.len()")
+				.to_vec();
 
-	unreachable!("when subseq_len == xs.len(), a subseq is guaranteed")
+			chunks.try_fold(initial_subseq, fold_subseq_chunk)
+				.map(|subseq| subseq.into_iter().map(|c| c.or(Color::Violet)).collect())
+		})
+		.expect("when subseq_len == xs.len(), a subseq is guaranteed")
+}
+
+/// Fold another chunk into the accumulator.
+///
+/// This requires that `acc.len() >= chunk.len()`, and will panic if this is not the case.
+fn fold_subseq_chunk(
+	acc: Vec<PartialColor>,
+	chunk: &[PartialColor],
+) -> Option<Vec<PartialColor>> {
+	acc.into_iter()
+		.zip_longest(chunk)
+		.map(|i| match i {
+			EitherOrBoth::Both(l, r) => match (l, r) {
+				(l, PartialColor::None) => Some(l),
+				(PartialColor::None, r) => Some(*r),
+				(l, r) => (l == *r).then_some(l),
+			},
+			EitherOrBoth::Left(x) => Some(x),
+			EitherOrBoth::Right(_) =>
+				unreachable!("subseq.len() == chunk_len >= next_chunk.len()")
+		})
+	.collect()
 }
