@@ -1,6 +1,8 @@
 mod button;
+mod cache;
 
 use button::Button;
+use cache::DynCache;
 
 use std::collections::HashSet;
 use std::error::Error;
@@ -19,16 +21,23 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.map(Button::from_str)
 		.collect::<Result<_, _>>()?;
 
-	let count: usize = buttons
+	let three_button_count: usize = buttons
 		.iter()
 		.cartesian_product(buttons.iter())
 		.cartesian_product(buttons.iter())
-		.map(|((x, y), z)| [*x, *y, *z].into_iter().fold(0, Button::apply_to))
+		.map(|((x, y), z)| [*x, *y, *z].into_iter().fold(0, Button::apply_to_unbounded))
 		.collect::<HashSet<usize>>()
 		.into_iter()
 		.sum();
 
-	println!("{count}");
+	println!("{three_button_count}");
+
+	let bounded_infinite_count: usize = DynCache::build(&buttons)
+		.into_set()
+		.into_iter()
+		.sum();
+
+	println!("{bounded_infinite_count}");
 
 	Ok(())
 }

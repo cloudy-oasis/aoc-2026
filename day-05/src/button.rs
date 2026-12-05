@@ -23,7 +23,7 @@ pub enum ButtonParseErr {
 }
 
 impl Button {
-	pub fn apply_to(x: usize, button: Self) -> usize {
+	pub fn apply_to_unbounded(x: usize, button: Self) -> usize {
 		match button {
 			Self::Append(b) => Self::append(x, b),
 			Self::Mul(b) => x * b,
@@ -31,6 +31,14 @@ impl Button {
 			Self::Replace { source, dest } => Self::replace(x, source, dest),
 			Self::Octal => Self::octal(x),
 			Self::Backspace => x / 10,
+		}
+	}
+
+	pub fn apply_to_bounded(x: usize, button: Self) -> usize {
+		match Self::apply_to_unbounded(x, button) {
+			result @ ..=9999 => result,
+			_ => x,
+
 		}
 	}
 
@@ -122,7 +130,7 @@ mod test {
 		];
 
 		for (n, b, result) in cases {
-			assert_eq!(Button::apply_to(n, b), result);
+			assert_eq!(Button::apply_to_unbounded(n, b), result);
 		}
 	}
 
@@ -137,7 +145,7 @@ mod test {
 		];
 
 		for (n, b, result) in cases {
-			assert_eq!(Button::apply_to(n, b), result);
+			assert_eq!(Button::apply_to_unbounded(n, b), result);
 		}
 	}
 
@@ -152,7 +160,7 @@ mod test {
 		];
 
 		for (n, b, result) in cases {
-			assert_eq!(Button::apply_to(n, b), result);
+			assert_eq!(Button::apply_to_unbounded(n, b), result);
 		}
 	}
 
@@ -164,7 +172,7 @@ mod test {
 		];
 
 		for (n, b, result) in cases {
-			assert_eq!(Button::apply_to(n, b), result);
+			assert_eq!(Button::apply_to_unbounded(n, b), result);
 		}
 	}
 
@@ -176,7 +184,7 @@ mod test {
 		];
 
 		for (n, b, result) in cases {
-			assert_eq!(Button::apply_to(n, b), result);
+			assert_eq!(Button::apply_to_unbounded(n, b), result);
 		}
 	}
 
@@ -190,7 +198,7 @@ mod test {
 		];
 
 		for (n, b, result) in cases {
-			assert_eq!(Button::apply_to(n, b), result);
+			assert_eq!(Button::apply_to_unbounded(n, b), result);
 		}
 	}
 }
