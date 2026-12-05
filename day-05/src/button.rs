@@ -84,17 +84,113 @@ impl FromStr for Button {
 		} else if s == "bksp" {
 			Ok(Button::Backspace)
 		} else if let Some(s) = s.strip_prefix('*') {
-			Ok(Button::Mul(s.parse().map_err(ButtonParseErr::InvalidNumber)?))
+			Ok(Button::Mul(
+				s.parse().map_err(ButtonParseErr::InvalidNumber)?,
+			))
 		} else if let Some(s) = s.strip_prefix('/') {
-			Ok(Button::Div(s.parse().map_err(ButtonParseErr::InvalidNumber)?))
+			Ok(Button::Div(
+				s.parse().map_err(ButtonParseErr::InvalidNumber)?,
+			))
 		} else if let Some((l, r)) = s.split_once("->") {
 			Ok(Button::Replace {
 				source: l.parse().map_err(ButtonParseErr::InvalidNumber)?,
-				dest:   r.parse().map_err(ButtonParseErr::InvalidNumber)?,
+				dest: r.parse().map_err(ButtonParseErr::InvalidNumber)?,
 			})
 		// if [A]
 		} else {
-			Ok(Button::Append(s.parse().map_err(ButtonParseErr::InvalidNumber)?))
+			Ok(Button::Append(
+				s.parse().map_err(ButtonParseErr::InvalidNumber)?,
+			))
+		}
+	}
+}
+
+#[cfg(test)]
+#[rustfmt::skip]
+mod test {
+	use super::Button;
+
+	#[test]
+	fn button_append() {
+		let cases = [
+			( 0, Button::Append(0),   0),
+			( 0, Button::Append(2),   2),
+			( 2, Button::Append(0),  20),
+			( 2, Button::Append(2),  22),
+			(10, Button::Append(0), 100),
+			(10, Button::Append(2), 102),
+		];
+
+		for (n, b, result) in cases {
+			assert_eq!(Button::apply_to(n, b), result);
+		}
+	}
+
+	#[test]
+	fn button_mul() {
+		let cases = [
+			( 0, Button::Mul( 0),   0),
+			( 0, Button::Mul( 2),   0),
+			( 2, Button::Mul( 0),   0),
+			( 2, Button::Mul( 2),   4),
+			(10, Button::Mul(10), 100),
+		];
+
+		for (n, b, result) in cases {
+			assert_eq!(Button::apply_to(n, b), result);
+		}
+	}
+
+	#[test]
+	fn button_div() {
+		let cases = [
+			( 1, Button::Div(1),  1),
+			( 0, Button::Div(2),  0),
+			( 4, Button::Div(2),  2),
+			( 5, Button::Div(2),  2),
+			(10, Button::Div(10), 1),
+		];
+
+		for (n, b, result) in cases {
+			assert_eq!(Button::apply_to(n, b), result);
+		}
+	}
+
+	#[test]
+	fn button_replace() {
+		let cases = [
+			(121, Button::Replace { source: 1, dest: 3 }, 323),
+			(0, Button::Replace { source: 0, dest: 2 }, 2),
+		];
+
+		for (n, b, result) in cases {
+			assert_eq!(Button::apply_to(n, b), result);
+		}
+	}
+
+	#[test]
+	fn button_octal() {
+		let cases = [
+			(123, Button::Octal, 173),
+			(173, Button::Octal, 255),
+		];
+
+		for (n, b, result) in cases {
+			assert_eq!(Button::apply_to(n, b), result);
+		}
+	}
+
+	#[test]
+	fn button_backspace() {
+		let cases = [
+			(0, Button::Backspace, 0),
+			(10, Button::Backspace, 1),
+			(12, Button::Backspace, 1),
+			(1, Button::Backspace, 0),
+		];
+
+		for (n, b, result) in cases {
+			assert_eq!(Button::apply_to(n, b), result);
 		}
 	}
 }

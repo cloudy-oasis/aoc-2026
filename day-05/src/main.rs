@@ -2,9 +2,12 @@ mod button;
 
 use button::Button;
 
+use std::collections::HashSet;
 use std::error::Error;
 use std::io::stdin;
 use std::str::FromStr;
+
+use itertools::Itertools;
 
 fn main() -> Result<(), Box<dyn Error>> {
 	let buttons: Vec<Button> = stdin()
@@ -16,12 +19,16 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.map(Button::from_str)
 		.collect::<Result<_, _>>()?;
 
-	dbg!(&buttons);
-
-	dbg!(buttons
+	let count: usize = buttons
 		.iter()
-		.copied()
-		.fold(0, Button::apply_to));
+		.cartesian_product(buttons.iter())
+		.cartesian_product(buttons.iter())
+		.map(|((x, y), z)| [*x, *y, *z].into_iter().fold(0, Button::apply_to))
+		.collect::<HashSet<usize>>()
+		.into_iter()
+		.sum();
+
+	println!("{count}");
 
 	Ok(())
 }
