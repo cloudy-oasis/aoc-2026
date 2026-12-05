@@ -4,7 +4,6 @@ mod cache;
 use button::Button;
 use cache::DynCache;
 
-use std::collections::HashSet;
 use std::error::Error;
 use std::io::stdin;
 use std::str::FromStr;
@@ -21,13 +20,16 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.map(Button::from_str)
 		.collect::<Result<_, _>>()?;
 
+	// we don't care about pressing fewer than three buttons as this is
+	// equivalent to starting the sequence with, e.g., backspace (which does
+	// nothing with 0)
 	let three_button_count: usize = buttons
 		.iter()
 		.cartesian_product(buttons.iter())
 		.cartesian_product(buttons.iter())
 		.map(|((x, y), z)| [*x, *y, *z].into_iter().fold(0, Button::apply_to_unbounded))
-		.collect::<HashSet<usize>>()
-		.into_iter()
+		.sorted()
+		.dedup()
 		.sum();
 
 	println!("{three_button_count}");
