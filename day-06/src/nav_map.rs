@@ -42,12 +42,6 @@ impl<'a> NavMap<'a> {
 		self.map.get(&dest).copied()
 	}
 
-	// TODO: remove?
-	// /// Convert into the inner hashmap.
-	// pub fn into_hashmap(self) -> HashMap<Node, usize> {
-	// 	self.map
-	// }
-
 	/// Find the unique best path from our origin to a node.
 	///
 	/// Returns a `Vec` of nodes containing the start and end nodes. If there
