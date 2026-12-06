@@ -1,8 +1,8 @@
 use crate::adj_map::AdjMap;
 use crate::map::Node;
 
-use std::collections::{HashMap, VecDeque};
 use std::collections::hash_map::Entry;
+use std::collections::{HashMap, VecDeque};
 use std::iter;
 
 use thiserror::Error;
@@ -21,10 +21,7 @@ pub enum NavMapErr {
 }
 
 impl<'a> NavMap<'a> {
-	pub fn build_with_origin(
-		adj_map: &'a AdjMap,
-		origin: Node,
-	) -> Result<Self, NavMapErr> {
+	pub fn build_with_origin(adj_map: &'a AdjMap, origin: Node) -> Result<Self, NavMapErr> {
 		Ok(Self {
 			adj_map,
 			origin,
@@ -36,10 +33,7 @@ impl<'a> NavMap<'a> {
 		self.map
 	}
 
-	fn explore_bfs(
-		adj_map: &'a AdjMap,
-		origin: Node,
-	) -> Result<HashMap<Node, usize>, NavMapErr> {
+	fn explore_bfs(adj_map: &'a AdjMap, origin: Node) -> Result<HashMap<Node, usize>, NavMapErr> {
 		let mut explored: HashMap<Node, usize> = iter::once((origin, 0)).collect();
 		let mut frontier = VecDeque::<(Node, usize)>::new();
 		Self::extend_frontier(&mut frontier, adj_map, origin, 0)?;

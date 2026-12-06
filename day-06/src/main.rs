@@ -10,7 +10,7 @@ use map::Node;
 use std::error::Error;
 use std::io::stdin;
 
-use itertools::{izip, Itertools};
+use itertools::{Itertools, izip};
 
 fn main() -> Result<(), Box<dyn Error>> {
 	let lights: AdjMap = stdin()

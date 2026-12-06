@@ -20,7 +20,8 @@ pub enum BidirectionalizeErr {
 
 impl AdjMap {
 	pub fn corners(&self) -> Option<[Node; 4]> {
-		self.0.iter()
+		self.0
+			.iter()
 			.filter(|(_, connected)| connected.len() == 2)
 			.map(|(id, _)| *id)
 			.collect_array()
@@ -38,7 +39,12 @@ impl AdjMap {
 		let implicit: HashSet<Node> = map
 			.values()
 			.flat_map(|connected| {
-				connected.borrow().iter().copied().collect::<HashSet<Node>>().into_iter()
+				connected
+					.borrow()
+					.iter()
+					.copied()
+					.collect::<HashSet<Node>>()
+					.into_iter()
 			})
 			.collect();
 
@@ -66,7 +72,7 @@ impl AdjMap {
 impl FromIterator<Light> for AdjMap {
 	fn from_iter<I>(iter: I) -> Self
 	where
-		I: IntoIterator<Item = Light>
+		I: IntoIterator<Item = Light>,
 	{
 		let mut map: HashMap<Node, RefCell<HashSet<Node>>> = iter
 			.into_iter()
@@ -76,6 +82,10 @@ impl FromIterator<Light> for AdjMap {
 		Self::insert_implicit(&mut map);
 		Self::bidirectionalize(&map).unwrap();
 
-		Self(map.into_iter().map(|(id, connected)| (id, connected.into_inner())).collect())
+		Self(
+			map.into_iter()
+				.map(|(id, connected)| (id, connected.into_inner()))
+				.collect(),
+		)
 	}
 }

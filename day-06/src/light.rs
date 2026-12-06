@@ -25,9 +25,7 @@ impl FromStr for Light {
 	type Err = LightParseErr;
 
 	fn from_str(s: &str) -> Result<Self, LightParseErr> {
-		let (id, connected) = s
-			.split_once('-')
-			.ok_or(LightParseErr::NoDelimiter)?;
+		let (id, connected) = s.split_once('-').ok_or(LightParseErr::NoDelimiter)?;
 
 		let id: usize = id.parse()?;
 
@@ -36,7 +34,10 @@ impl FromStr for Light {
 			.map(|w| w.parse().map(Node))
 			.collect::<Result<HashSet<Node>, _>>()?;
 
-		Ok(Self { id: Node(id), connected })
+		Ok(Self {
+			id: Node(id),
+			connected,
+		})
 	}
 }
 
