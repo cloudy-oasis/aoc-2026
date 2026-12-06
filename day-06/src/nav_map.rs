@@ -10,7 +10,9 @@ use thiserror::Error;
 /// A map of distances to an origin node.
 #[derive(Clone, Debug)]
 pub struct NavMap<'a> {
+	#[expect(dead_code, reason = "i'd rather keep it")]
 	adj_map: &'a AdjMap,
+	#[expect(dead_code, reason = "i'd rather keep it")]
 	origin: Node,
 	map: HashMap<Node, usize>,
 }
