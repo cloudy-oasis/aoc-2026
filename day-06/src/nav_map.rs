@@ -5,14 +5,13 @@ use std::collections::hash_map::Entry;
 use std::collections::{HashMap, VecDeque};
 use std::iter;
 
+use itertools::Itertools;
 use thiserror::Error;
 
 /// A map of distances to an origin node.
 #[derive(Clone, Debug)]
 pub struct NavMap<'a> {
-	#[expect(dead_code, reason = "i'd rather keep it")]
 	adj_map: &'a AdjMap,
-	#[expect(dead_code, reason = "i'd rather keep it")]
 	origin: Node,
 	map: HashMap<Node, usize>,
 }
@@ -33,9 +32,43 @@ impl<'a> NavMap<'a> {
 		})
 	}
 
-	/// Convert into the inner hashmap.
-	pub fn into_hashmap(self) -> HashMap<Node, usize> {
-		self.map
+	/// This map's origin.
+	pub fn origin(&self) -> Node {
+		self.origin
+	}
+
+	/// Distance from origin to this node.
+	pub fn distance(&self, dest: Node) -> Option<usize> {
+		self.map.get(&dest).copied()
+	}
+
+	// TODO: remove?
+	// /// Convert into the inner hashmap.
+	// pub fn into_hashmap(self) -> HashMap<Node, usize> {
+	// 	self.map
+	// }
+
+	/// Find the unique best path from our origin to a node.
+	///
+	/// Returns a `Vec` of nodes containing the start and end nodes. If there
+	/// are multiple best paths, returns `None`.
+	pub fn unique_best_path(&self, dest: Node) -> Option<Vec<Node>> {
+		let mut path = vec![dest];
+		while let d = self
+			.distance(*path.last().expect("vec is init nonempty and items are not removed"))
+			.expect("node was found in map")
+			&& d > 0
+		{
+			let [next] = self.adj_map
+				.adjacent(*path.last().expect("vec is init nonempty and items are not removed"))?
+				.iter()
+				.filter(|next| self.distance(**next).expect("node was found in map") == d - 1)
+				.collect_array()?;
+
+			path.push(*next);
+		}
+		path.reverse();
+		Some(path)
 	}
 
 	/// Explore using breadth-first search (BFS).

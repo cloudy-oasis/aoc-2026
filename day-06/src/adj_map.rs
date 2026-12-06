@@ -20,6 +20,11 @@ pub enum BidirectionalizeErr {
 }
 
 impl AdjMap {
+	/// Get the number of nodes in this map.
+	pub fn len(&self) -> usize {
+		self.0.len()
+	}
+
 	/// Get this map's four corners, if it is a rectangle.
 	pub fn corners(&self) -> Option<[Node; 4]> {
 		self.0
