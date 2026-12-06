@@ -1,5 +1,6 @@
 mod adj_map;
 mod light;
+mod nav_map;
 
 use adj_map::AdjMap;
 use light::Light;
@@ -15,10 +16,9 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.map(|l| l.parse::<Light>().unwrap())
 		.collect();
 
-	let corners = lights.corners()
-		.expect("invalid input: not exactly 4 corners");
-
-	println!("{corners:?}");
+	let corner_navs = lights.corners()
+		.expect("invalid input: not exactly 4 corners")
+		.map(|corner| lights.nav_from(corner).unwrap());
 
 	Ok(())
 }

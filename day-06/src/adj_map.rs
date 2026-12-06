@@ -1,4 +1,5 @@
 use crate::light::Light;
+use crate::nav_map::{NavMap, NavMapErr};
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -17,15 +18,19 @@ pub enum BidirectionalizeErr {
 }
 
 impl AdjMap {
-	pub fn iter(&self) -> impl Iterator<Item = (&usize, &HashSet<usize>)> {
-		self.0.iter()
-	}
-
 	pub fn corners(&self) -> Option<[usize; 4]> {
 		self.0.iter()
 			.filter(|(_, connected)| connected.len() == 2)
 			.map(|(id, _)| *id)
 			.collect_array()
+	}
+
+	pub fn adjacent(&self, light: usize) -> Option<&HashSet<usize>> {
+		self.0.get(&light)
+	}
+
+	pub fn nav_from(&self, origin: usize) -> Result<NavMap<'_>, NavMapErr> {
+		NavMap::build_with_origin(self, origin)
 	}
 
 	fn insert_implicit(map: &mut HashMap<usize, RefCell<HashSet<usize>>>) {
