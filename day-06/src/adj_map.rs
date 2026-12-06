@@ -1,0 +1,67 @@
+use crate::light::Light;
+
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::iter::FromIterator;
+
+use thiserror::Error;
+
+#[derive(Clone, Debug)]
+pub struct AdjMap(HashMap<usize, HashSet<usize>>);
+
+#[derive(Clone, Debug, Error)]
+pub enum BidirectionalizeErr {
+	#[error("connected light .0 is not in map")]
+	NotInMap(usize),
+}
+
+impl AdjMap {
+	pub fn iter(&self) -> impl Iterator<Item = (&usize, &HashSet<usize>)> {
+		self.0.iter()
+	}
+
+	fn insert_implicit(map: &mut HashMap<usize, RefCell<HashSet<usize>>>) {
+		let implicit: HashSet<usize> = map
+			.values()
+			.flat_map(|connected| {
+				connected.borrow().iter().copied().collect::<HashSet<usize>>().into_iter()
+			})
+			.collect();
+
+		for l in implicit {
+			map.entry(l).or_insert_with(|| RefCell::new(HashSet::new()));
+		}
+	}
+
+	fn bidirectionalize(
+		map: &HashMap<usize, RefCell<HashSet<usize>>>,
+	) -> Result<(), BidirectionalizeErr> {
+		for (id, connected) in map {
+			for c in connected.borrow().iter() {
+				map.get(c)
+					.ok_or(BidirectionalizeErr::NotInMap(*c))?
+					.borrow_mut()
+					.insert(*id);
+			}
+		}
+
+		Ok(())
+	}
+}
+
+impl FromIterator<Light> for AdjMap {
+	fn from_iter<I>(iter: I) -> Self
+	where
+		I: IntoIterator<Item = Light>
+	{
+		let mut map: HashMap<usize, RefCell<HashSet<usize>>> = iter
+			.into_iter()
+			.map(|Light { id, connected }| (id, RefCell::new(connected)))
+			.collect();
+
+		Self::insert_implicit(&mut map);
+		Self::bidirectionalize(&map).unwrap();
+
+		Self(map.into_iter().map(|(id, connected)| (id, connected.into_inner())).collect())
+	}
+}
