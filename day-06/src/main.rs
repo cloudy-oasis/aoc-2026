@@ -26,7 +26,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.map(|corner| lights.nav_from(corner).unwrap())
 		.map(|navmap| navmap.into_hashmap().into_iter().sorted().collect());
 
-	let centers: Vec<_> = izip!(corner_nav_a, corner_nav_b, corner_nav_c, corner_nav_d)
+	let [center] = izip!(corner_nav_a, corner_nav_b, corner_nav_c, corner_nav_d)
 		.map(|((a_n, a_d), (b_n, b_d), (c_n, c_d), (d_n, d_d))| {
 			assert!(
 				a_n == b_n && b_n == c_n && c_n == d_n,
@@ -37,9 +37,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 		})
 		.filter(|(_, [a, b, c, d])| a == b && b == c && c == d)
 		.map(|(n, _)| n)
-		.collect();
+		.collect_array()
+		.expect("not exactly one center in the input");
 
-	println!("{centers:?}");
+	println!("{}", center.0);
 
 	Ok(())
 }
