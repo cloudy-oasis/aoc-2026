@@ -6,6 +6,7 @@ use std::str::FromStr;
 
 use thiserror::Error;
 
+/// A light; used for parsing.
 #[derive(Clone, Debug)]
 pub struct Light {
 	pub id: Node,

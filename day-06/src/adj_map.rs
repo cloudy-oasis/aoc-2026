@@ -9,6 +9,7 @@ use std::iter::FromIterator;
 use itertools::Itertools;
 use thiserror::Error;
 
+/// An adjacency map of lights.
 #[derive(Clone, Debug)]
 pub struct AdjMap(HashMap<Node, HashSet<Node>>);
 
@@ -19,6 +20,7 @@ pub enum BidirectionalizeErr {
 }
 
 impl AdjMap {
+	/// Get this map's four corners, if it is a rectangle.
 	pub fn corners(&self) -> Option<[Node; 4]> {
 		self.0
 			.iter()
@@ -27,14 +29,21 @@ impl AdjMap {
 			.collect_array()
 	}
 
+	/// Get nodes adjacent to a light.
 	pub fn adjacent(&self, light: Node) -> Option<&HashSet<Node>> {
 		self.0.get(&light)
 	}
 
+	/// Build a navmap from a given node.
 	pub fn nav_from(&self, origin: Node) -> Result<NavMap<'_>, NavMapErr> {
 		NavMap::build_with_origin(self, origin)
 	}
 
+	/// Insert implicit nodes into the map.
+	///
+	/// When parsed, a light's connections are directional, and reverse
+	/// connections are not written. Lights with zero connections are omitted
+	/// entirely. This adds them to the map, with zero connections.
 	fn insert_implicit(map: &mut HashMap<Node, RefCell<HashSet<Node>>>) {
 		let implicit: HashSet<Node> = map
 			.values()
@@ -53,6 +62,10 @@ impl AdjMap {
 		}
 	}
 
+	/// Make a map bidirectional.
+	///
+	/// When parsed, a light's connections are directional, and reverse
+	/// connections are not written. This adds these connections to the map.
 	fn bidirectionalize(
 		map: &HashMap<Node, RefCell<HashSet<Node>>>,
 	) -> Result<(), BidirectionalizeErr> {

@@ -7,6 +7,7 @@ use std::iter;
 
 use thiserror::Error;
 
+/// A map of distances to an origin node.
 #[derive(Clone, Debug)]
 pub struct NavMap<'a> {
 	adj_map: &'a AdjMap,
@@ -21,6 +22,7 @@ pub enum NavMapErr {
 }
 
 impl<'a> NavMap<'a> {
+	/// Build from an adjacency map and an origin.
 	pub fn build_with_origin(adj_map: &'a AdjMap, origin: Node) -> Result<Self, NavMapErr> {
 		Ok(Self {
 			adj_map,
@@ -29,10 +31,14 @@ impl<'a> NavMap<'a> {
 		})
 	}
 
+	/// Convert into the inner hashmap.
 	pub fn into_hashmap(self) -> HashMap<Node, usize> {
 		self.map
 	}
 
+	/// Explore using breadth-first search (BFS).
+	///
+	/// This gives better performance than depth-first on our input data.
 	fn explore_bfs(adj_map: &'a AdjMap, origin: Node) -> Result<HashMap<Node, usize>, NavMapErr> {
 		let mut explored: HashMap<Node, usize> = iter::once((origin, 0)).collect();
 		let mut frontier = VecDeque::<(Node, usize)>::new();
@@ -56,6 +62,7 @@ impl<'a> NavMap<'a> {
 		Ok(explored)
 	}
 
+	/// Extend our BFS frontier.
 	fn extend_frontier(
 		frontier: &mut VecDeque<(Node, usize)>,
 		map: &AdjMap,
