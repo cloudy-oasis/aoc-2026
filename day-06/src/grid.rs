@@ -1,6 +1,7 @@
 use crate::adj_map::AdjMap;
-use crate::map::Node;
 use crate::nav_map::NavMap;
+
+use std::fmt;
 
 use itertools::Itertools;
 use thiserror::Error;
@@ -81,5 +82,18 @@ impl<'a> TryFrom<&'a AdjMap> for Grid<'a> {
 
 		while let Some(()) = grid.push_next_row() {}
 		Ok(grid)
+	}
+}
+
+impl<'a> fmt::Display for Grid<'a> {
+	fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+		for y in 0..(self.len.0) {
+			for x in 0..(self.len.1) {
+				write!(f, "|{:4}", self.index((y, x)).expect("manual coords should be in grid").0)?;
+			}
+			writeln!(f, "|")?;
+		}
+
+		Ok(())
 	}
 }
