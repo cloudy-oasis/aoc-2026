@@ -1,4 +1,5 @@
 use crate::light::Light;
+use crate::map::Node;
 use crate::nav_map::{NavMap, NavMapErr};
 
 use std::cell::RefCell;
@@ -9,7 +10,7 @@ use itertools::Itertools;
 use thiserror::Error;
 
 #[derive(Clone, Debug)]
-pub struct AdjMap(HashMap<usize, HashSet<usize>>);
+pub struct AdjMap(HashMap<Node, HashSet<Node>>);
 
 #[derive(Clone, Debug, Error)]
 pub enum BidirectionalizeErr {
@@ -18,26 +19,26 @@ pub enum BidirectionalizeErr {
 }
 
 impl AdjMap {
-	pub fn corners(&self) -> Option<[usize; 4]> {
+	pub fn corners(&self) -> Option<[Node; 4]> {
 		self.0.iter()
 			.filter(|(_, connected)| connected.len() == 2)
 			.map(|(id, _)| *id)
 			.collect_array()
 	}
 
-	pub fn adjacent(&self, light: usize) -> Option<&HashSet<usize>> {
+	pub fn adjacent(&self, light: Node) -> Option<&HashSet<Node>> {
 		self.0.get(&light)
 	}
 
-	pub fn nav_from(&self, origin: usize) -> Result<NavMap<'_>, NavMapErr> {
+	pub fn nav_from(&self, origin: Node) -> Result<NavMap<'_>, NavMapErr> {
 		NavMap::build_with_origin(self, origin)
 	}
 
-	fn insert_implicit(map: &mut HashMap<usize, RefCell<HashSet<usize>>>) {
-		let implicit: HashSet<usize> = map
+	fn insert_implicit(map: &mut HashMap<Node, RefCell<HashSet<Node>>>) {
+		let implicit: HashSet<Node> = map
 			.values()
 			.flat_map(|connected| {
-				connected.borrow().iter().copied().collect::<HashSet<usize>>().into_iter()
+				connected.borrow().iter().copied().collect::<HashSet<Node>>().into_iter()
 			})
 			.collect();
 
@@ -47,12 +48,12 @@ impl AdjMap {
 	}
 
 	fn bidirectionalize(
-		map: &HashMap<usize, RefCell<HashSet<usize>>>,
+		map: &HashMap<Node, RefCell<HashSet<Node>>>,
 	) -> Result<(), BidirectionalizeErr> {
 		for (id, connected) in map {
 			for c in connected.borrow().iter() {
 				map.get(c)
-					.ok_or(BidirectionalizeErr::NotInMap(*c))?
+					.ok_or(BidirectionalizeErr::NotInMap(c.0))?
 					.borrow_mut()
 					.insert(*id);
 			}
@@ -67,7 +68,7 @@ impl FromIterator<Light> for AdjMap {
 	where
 		I: IntoIterator<Item = Light>
 	{
-		let mut map: HashMap<usize, RefCell<HashSet<usize>>> = iter
+		let mut map: HashMap<Node, RefCell<HashSet<Node>>> = iter
 			.into_iter()
 			.map(|Light { id, connected }| (id, RefCell::new(connected)))
 			.collect();
