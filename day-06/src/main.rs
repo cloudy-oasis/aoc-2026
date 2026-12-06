@@ -1,8 +1,8 @@
-mod light;
 mod adj_map;
+mod light;
 
-use crate::light::Light;
-use crate::adj_map::AdjMap;
+use adj_map::AdjMap;
+use light::Light;
 
 use std::error::Error;
 use std::io::stdin;
@@ -15,7 +15,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.map(|l| l.parse::<Light>().unwrap())
 		.collect();
 
-	println!("{lights:?}");
+	let corners = lights.corners()
+		.expect("invalid input: not exactly 4 corners");
+
+	println!("{corners:?}");
 
 	Ok(())
 }

@@ -4,6 +4,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::iter::FromIterator;
 
+use itertools::Itertools;
 use thiserror::Error;
 
 #[derive(Clone, Debug)]
@@ -18,6 +19,13 @@ pub enum BidirectionalizeErr {
 impl AdjMap {
 	pub fn iter(&self) -> impl Iterator<Item = (&usize, &HashSet<usize>)> {
 		self.0.iter()
+	}
+
+	pub fn corners(&self) -> Option<[usize; 4]> {
+		self.0.iter()
+			.filter(|(_, connected)| connected.len() == 2)
+			.map(|(id, _)| *id)
+			.collect_array()
 	}
 
 	fn insert_implicit(map: &mut HashMap<usize, RefCell<HashSet<usize>>>) {
