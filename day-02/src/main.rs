@@ -1,6 +1,6 @@
 mod waypoint;
 
-use waypoint::{maximize_len, run, Waypoint};
+use waypoint::{Waypoint, maximize_len, run};
 
 use std::error::Error;
 use std::io::stdin;

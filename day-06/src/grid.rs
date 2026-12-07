@@ -23,7 +23,7 @@ pub struct GridOrientations<'a> {
 	adj_map: &'a AdjMap,
 	top_rows_left: Vec<Vec<Node>>,
 	// this should be an actual lifetime but i'm lazy
-	known_pos: &'static [(Node, (usize, usize))]
+	known_pos: &'static [(Node, (usize, usize))],
 }
 
 #[derive(Debug, Error)]
@@ -43,7 +43,8 @@ impl<'a> Grid<'a> {
 	}
 
 	pub fn find(&self, node: Node) -> Option<(usize, usize)> {
-		let raw_index = self.vec
+		let raw_index = self
+			.vec
 			.iter()
 			.enumerate()
 			.find_map(|(i, n)| if *n == node { Some(i) } else { None })?;
@@ -107,10 +108,16 @@ impl<'a> GridOrientations<'a> {
 	}
 
 	/// Whether a grid matches known positions
-	fn matches_pos(grid: &Grid, known_pos: &'static [(Node, (usize, usize))]) -> Option<(isize, isize)> {
+	fn matches_pos(
+		grid: &Grid,
+		known_pos: &'static [(Node, (usize, usize))],
+	) -> Option<(isize, isize)> {
 		fn diff_for(grid: &Grid, head_n: Node, head_pos: (usize, usize)) -> Option<(isize, isize)> {
 			let actual_origin = grid.find(head_n)?;
-			Some((actual_origin.0 as isize - head_pos.0 as isize, actual_origin.1 as isize - head_pos.1 as isize))
+			Some((
+				actual_origin.0 as isize - head_pos.0 as isize,
+				actual_origin.1 as isize - head_pos.1 as isize,
+			))
 		}
 		match known_pos {
 			[] | [_] => Some((0, 0)),
@@ -121,11 +128,13 @@ impl<'a> GridOrientations<'a> {
 					.map(|(n, pos)| (n, (pos.0 as isize + diff.0, pos.1 as isize + diff.1)))
 					.all(|(n, pos)| {
 						(0 <= pos.0 && pos.0 < grid.len.0 as isize)
-						&& (0 <= pos.1 && pos.1 < grid.len.1 as isize)
-						&& grid.index((pos.0 as usize, pos.1 as usize)).is_some_and(|x| x == n)
+							&& (0 <= pos.1 && pos.1 < grid.len.1 as isize)
+							&& grid
+								.index((pos.0 as usize, pos.1 as usize))
+								.is_some_and(|x| x == n)
 					})
 					.then_some(diff)
-			}
+			},
 		}
 	}
 }
@@ -137,12 +146,15 @@ impl<'a> Iterator for GridOrientations<'a> {
 		while let Some(next_first_row) = self.top_rows_left.pop() {
 			let mut grid = Grid {
 				adj_map: self.adj_map,
-				len: (self.adj_map.len() / next_first_row.len(), next_first_row.len()),
+				len: (
+					self.adj_map.len() / next_first_row.len(),
+					next_first_row.len(),
+				),
 				vec: next_first_row,
 			};
 			while let Some(()) = grid.push_next_row() {}
 			if let Some(diff) = Self::matches_pos(&grid, self.known_pos) {
-				return Some((grid, diff))
+				return Some((grid, diff));
 			}
 		}
 		None
@@ -153,7 +165,13 @@ impl<'a> fmt::Display for Grid<'a> {
 	fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
 		for y in 0..(self.len.0) {
 			for x in 0..(self.len.1) {
-				write!(f, "|{:4}", self.index((y, x)).expect("manual coords should be in grid").0)?;
+				write!(
+					f,
+					"|{:4}",
+					self.index((y, x))
+						.expect("manual coords should be in grid")
+						.0
+				)?;
 			}
 			writeln!(f, "|")?;
 		}

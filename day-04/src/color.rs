@@ -43,7 +43,7 @@ impl TryFrom<char> for Color {
 			'g' => Ok(Green),
 			'b' => Ok(Blue),
 			'v' => Ok(Violet),
-			_ => Err(ColorParseErr::InvalidChar)
+			_ => Err(ColorParseErr::InvalidChar),
 		}
 	}
 }
@@ -51,12 +51,10 @@ impl TryFrom<char> for Color {
 impl TryFrom<char> for PartialColor {
 	type Error = ColorParseErr;
 	fn try_from(x: char) -> Result<Self, ColorParseErr> {
-		Color::try_from(x)
-			.map(Self::Some)
-			.or(if x == '?' {
-				Ok(Self::None)
-			} else {
-				Err(ColorParseErr::InvalidChar)
-			})
+		Color::try_from(x).map(Self::Some).or(if x == '?' {
+			Ok(Self::None)
+		} else {
+			Err(ColorParseErr::InvalidChar)
+		})
 	}
 }

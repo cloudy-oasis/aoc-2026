@@ -49,12 +49,21 @@ impl<'a> NavMap<'a> {
 	pub fn unique_best_path(&self, dest: Node) -> Option<Vec<Node>> {
 		let mut path = vec![dest];
 		while let d = self
-			.distance(*path.last().expect("vec is init nonempty and items are not removed"))
+			.distance(
+				*path
+					.last()
+					.expect("vec is init nonempty and items are not removed"),
+			)
 			.expect("node was found in map")
 			&& d > 0
 		{
-			let [next] = self.adj_map
-				.adjacent(*path.last().expect("vec is init nonempty and items are not removed"))?
+			let [next] = self
+				.adj_map
+				.adjacent(
+					*path
+						.last()
+						.expect("vec is init nonempty and items are not removed"),
+				)?
 				.iter()
 				.filter(|next| self.distance(**next).expect("node was found in map") == d - 1)
 				.collect_array()?;

@@ -34,10 +34,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 	println!("{three_button_count}");
 
-	let bounded_infinite_count: usize = DynCache::build(&buttons)
-		.into_set()
-		.into_iter()
-		.sum();
+	let bounded_infinite_count: usize = DynCache::build(&buttons).into_set().into_iter().sum();
 
 	println!("{bounded_infinite_count}");
 

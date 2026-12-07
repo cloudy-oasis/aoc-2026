@@ -29,7 +29,7 @@ impl TryFrom<char> for Waypoint {
 			'g' => Ok(Green),
 			'b' => Ok(Blue),
 			'v' => Ok(Violet),
-			_ => Err(WaypointParseErr::InvalidChar)
+			_ => Err(WaypointParseErr::InvalidChar),
 		}
 	}
 }

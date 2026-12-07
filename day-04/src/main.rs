@@ -12,7 +12,11 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.lines()
 		.map(Result::unwrap)
 		.take_while(|l| !l.is_empty())
-		.map(|l| l.chars().map(|c| c.try_into().expect("error while parsing line")).collect())
+		.map(|l| {
+			l.chars()
+				.map(|c| c.try_into().expect("error while parsing line"))
+				.collect()
+		})
 		.collect();
 
 	let instructions: usize = labels
@@ -21,10 +25,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 		.sum();
 	println!("{instructions}");
 
-	let label: Vec<PartialColor> = labels
-		.into_iter()
-		.flatten()
-		.collect();
+	let label: Vec<PartialColor> = labels.into_iter().flatten().collect();
 
 	let instructions: usize = shortest_repeating_subseq(&label).len();
 	println!("{instructions}");

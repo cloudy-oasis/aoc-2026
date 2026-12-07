@@ -10,13 +10,13 @@ pub fn shortest_repeating_subseq(xs: &[PartialColor]) -> Vec<Color> {
 		// O(n) total inside
 		.find_map(|subseq_len| {
 			let mut chunks = xs.chunks(subseq_len);
-			let initial_subseq: Vec<PartialColor> = chunks.next()
-				.expect("chunk_len < xs.len()")
-				.to_vec();
+			let initial_subseq: Vec<PartialColor> =
+				chunks.next().expect("chunk_len < xs.len()").to_vec();
 
 			// O(n / chunk_len) \in O(n) iterations worst case
 			// O(n) total time on the line
-			chunks.try_fold(initial_subseq, fold_subseq_chunk)
+			chunks
+				.try_fold(initial_subseq, fold_subseq_chunk)
 				// O(chunk_len) \in O(n) once
 				.map(|subseq| subseq.into_iter().map(|c| c.or(Color::Violet)).collect())
 		})
@@ -27,10 +27,7 @@ pub fn shortest_repeating_subseq(xs: &[PartialColor]) -> Vec<Color> {
 ///
 /// This requires that `acc.len() >= chunk.len()`, and will panic if this is not the case.
 // O(chunk_len)
-fn fold_subseq_chunk(
-	acc: Vec<PartialColor>,
-	chunk: &[PartialColor],
-) -> Option<Vec<PartialColor>> {
+fn fold_subseq_chunk(acc: Vec<PartialColor>, chunk: &[PartialColor]) -> Option<Vec<PartialColor>> {
 	acc.into_iter()
 		.zip_longest(chunk)
 		.map(|i| match i {
@@ -40,8 +37,7 @@ fn fold_subseq_chunk(
 				(l, r) => (l == *r).then_some(l),
 			},
 			EitherOrBoth::Left(x) => Some(x),
-			EitherOrBoth::Right(_) =>
-				unreachable!("subseq.len() == chunk_len >= next_chunk.len()")
+			EitherOrBoth::Right(_) => unreachable!("subseq.len() == chunk_len >= next_chunk.len()"),
 		})
-	.collect()
+		.collect()
 }

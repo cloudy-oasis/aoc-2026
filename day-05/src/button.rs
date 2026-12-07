@@ -38,7 +38,6 @@ impl Button {
 		match Self::apply_to_unbounded(x, button) {
 			result @ ..=9999 => result,
 			_ => x,
-
 		}
 	}
 

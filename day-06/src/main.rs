@@ -43,7 +43,11 @@ fn main() -> Result<(), Box<dyn Error>> {
 	println!("{}", center_node.0);
 
 	let coords_2026 = grid.find(Node(2026)).expect("node 2026 should be in input");
-	println!("{},{}", coords_2026.0 as isize - diff.0, coords_2026.1 as isize - diff.1);
+	println!(
+		"{},{}",
+		coords_2026.0 as isize - diff.0,
+		coords_2026.1 as isize - diff.1
+	);
 
 	Ok(())
 }
