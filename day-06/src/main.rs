@@ -32,12 +32,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 	let [(grid, diff)] = GridOrientations::from_known_pos(&lights, P2_KNOWN_NODES)
 		.expect("grid should be a rectangle")
 		.collect_array()
-		.expect("TODO");
-
-	println!("{:?}", grid.find(Node(1)).unwrap());
-	println!("{:?}", grid.find(Node(2)).unwrap());
-	println!("{:?}", grid.find(Node(3)).unwrap());
-	println!("{:?}", grid.find(Node(2026)).unwrap());
+		.expect("did not find exactly one match for known positions");
 
 	let center_node = grid
 		.index({
@@ -48,7 +43,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 	println!("{}", center_node.0);
 
 	let coords_2026 = grid.find(Node(2026)).expect("node 2026 should be in input");
-	println!("{},{}", coords_2026.0 as isize + diff.0, coords_2026.1 as isize + diff.1);
+	println!("{},{}", coords_2026.0 as isize - diff.0, coords_2026.1 as isize - diff.1);
 
 	Ok(())
 }
