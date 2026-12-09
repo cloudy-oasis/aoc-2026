@@ -3,6 +3,15 @@
 version = 4
 
 [[package]]
+name = "cpl"
+version = "0.4.2"
+source = "git+https://github.com/cloudy-oasis/cpl#aea9df5a4029c5afc093e1dbd574303b8ee8b588"
+dependencies = [
+ "itertools",
+ "thiserror",
+]
+
+[[package]]
 name = "day-01"
 version = "0.1.0"
 dependencies = [
@@ -20,6 +29,7 @@ dependencies = [
 name = "day-03"
 version = "0.1.0"
 dependencies = [
+ "cpl",
  "itertools",
 ]
 

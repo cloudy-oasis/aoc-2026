@@ -1,7 +1,4 @@
-#![feature(const_convert)]
-#![feature(const_result_trait_fn)]
 #![feature(const_trait_impl)]
-#![feature(const_try)]
 
 mod geometry;
 mod solve;
