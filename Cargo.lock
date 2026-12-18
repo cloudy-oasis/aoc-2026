@@ -4,10 +4,10 @@ version = 4
 
 [[package]]
 name = "cpl"
-version = "0.4.2"
-source = "git+https://github.com/cloudy-oasis/cpl#aea9df5a4029c5afc093e1dbd574303b8ee8b588"
+version = "0.6.3-testing"
+source = "git+https://github.com/cloudy-oasis/cpl#c22a0767172b6147a2598ca5affcbfc6457c041b"
 dependencies = [
- "itertools",
+ "itertools 0.16.0",
  "thiserror",
 ]
 
@@ -15,7 +15,7 @@ dependencies = [
 name = "day-01"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.15.0",
 ]
 
 [[package]]
@@ -30,14 +30,14 @@ name = "day-03"
 version = "0.1.0"
 dependencies = [
  "cpl",
- "itertools",
+ "itertools 0.15.0",
 ]
 
 [[package]]
 name = "day-04"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.15.0",
  "thiserror",
 ]
 
@@ -45,7 +45,7 @@ dependencies = [
 name = "day-05"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.15.0",
  "thiserror",
 ]
 
@@ -53,7 +53,7 @@ dependencies = [
 name = "day-06"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.15.0",
  "thiserror",
 ]
 
@@ -61,6 +61,7 @@ dependencies = [
 name = "day-07"
 version = "0.1.0"
 dependencies = [
+ "cpl",
  "thiserror",
 ]
 
@@ -75,6 +76,15 @@ name = "itertools"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
+dependencies = [
+ "either",
+]
+
+[[package]]
+name = "itertools"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de7aab33a5f321dcd218eee5771b2b5fab21fcc09c39b40b7e2adb8fd882bfe8"
 dependencies = [
  "either",
 ]

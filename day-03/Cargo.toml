@@ -4,5 +4,5 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-cpl = { git = "https://github.com/cloudy-oasis/cpl", version = "0.4.2" }
+cpl = { git = "https://github.com/cloudy-oasis/cpl", version = "0.6.3-test" }
 itertools = "0.15.0"
